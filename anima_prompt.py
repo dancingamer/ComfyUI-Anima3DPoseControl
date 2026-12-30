@@ -1,14 +1,22 @@
 """Preview helpers and the region base-prompt injector."""
 
 
-def _trigger_words(names):
-    from easyuse_anima.lora.metadata import _get_lora_info
+def _word_reader():
+    """EasyUse Anima renamed its reader in 1.9.4; older versions return (path, words)."""
+    from easyuse_anima.lora import metadata
 
+    if hasattr(metadata, "_lora_trigger_words"):
+        return metadata._lora_trigger_words
+    return lambda name: metadata._get_lora_info(name)[1]
+
+
+def _trigger_words(names):
+    read_words = _word_reader()
     triggers = []
     seen = set()
     missing = []
     for name in names:
-        _path, words = _get_lora_info(name)
+        words = read_words(name)
         kept = []
         for word in words or []:
             text = str(word).strip()
